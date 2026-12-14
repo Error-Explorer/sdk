@@ -1,0 +1,23 @@
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Dépendances et constructions
+vendor/
+node_modules/
+dist/
+var/
+.phpunit.cache/
+coverage/
+
+# Secrets : jamais dans le dépôt en clair (SOPS chiffre ceux du déploiement)
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Python des scripts de vérification
+__pycache__/

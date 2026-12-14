@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ingest.error-explorer.eu/schema/v1/envoi.json",
+  "title": "Error Explorer — lot d'événements, protocole v1",
+  "description": "Corps de POST /v1/events. Voir spec/protocole.md. Les champs inconnus sont tolérés ici ; ingest. les signale par un avertissement.",
+  "type": "object",
+  "required": ["v", "sent_at", "sdk", "events"],
+  "properties": {
+    "v": { "const": 1 },
+    "sent_at": { "$ref": "#/$defs/datetime" },
+    "sdk": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "enum": ["error-explorer/php", "error-explorer/wordpress", "error-explorer/symfony", "error-explorer/laravel", "error-explorer/browser"] },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+        "integrations": { "type": "array", "maxItems": 30, "items": { "type": "string", "minLength": 1, "maxLength": 64 } }
+      }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "datetime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"
+    },
+    "ip": {
+      "type": "string",
+      "anyOf": [{ "format": "ipv4" }, { "format": "ipv6" }],
+      "maxLength": 45
+    },
+    "filteredMap": {
+      "type": "object",
+      "maxProperties": 100,
+      "additionalProperties": { "type": ["string", "array"], "maxLength": 4000, "items": { "type": "string", "maxLength": 4000 } }
+    },
+    "common": {
+      "type": "object",
+      "required": ["type", "event_id", "timestamp"],
+      "properties": {
+        "type": { "enum": ["error", "security"] },
+        "event_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+        "timestamp": { "$ref": "#/$defs/datetime" },
+        "environment": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+        "release": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "server_name": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "event": {
+      "allOf": [
+        { "$ref": "#/$defs/common" },
+        {
+          "if": { "properties": { "type": { "const": "error" } } },
+          "then": { "$ref": "#/$defs/errorEvent" },
+          "else": { "$ref": "#/$defs/securityEvent" }
+        }
+      ]
+    },
+    "errorEvent": {
+      "type": "object",
+      "required": ["level", "platform"],
+      "anyOf": [{ "required": ["message"] }, { "required": ["exceptions"] }],
+      "properties": {
+        "level": { "enum": ["fatal", "error", "warning", "info", "debug"] },
+        "platform": { "enum": ["php", "javascript"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "exceptions": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/exception" } },
+        "request": {
+          "type": "object",
+          "properties": {
+            "method": { "type": "string", "pattern": "^[A-Z]{3,10}$" },
+            "url": { "type": "string", "maxLength": 4000 },
+            "query": { "$ref": "#/$defs/filteredMap" },
+            "headers": { "$ref": "#/$defs/filteredMap" },
+            "ip": { "$ref": "#/$defs/ip" }
+          }
+        },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "maxLength": 128 },
+            "email": { "type": "string", "maxLength": 254 },
+            "username": { "type": "string", "maxLength": 128 }
+          }
+        },
+        "contexts": { "type": "object", "maxProperties": 20 },
+        "breadcrumbs": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["timestamp", "type"],
+            "properties": {
+              "timestamp": { "$ref": "#/$defs/datetime" },
+              "type": { "enum": ["navigation", "click", "input", "http", "query", "log", "console", "default"] },
+              "category": { "type": "string", "maxLength": 64 },
+              "message": { "type": "string", "maxLength": 1000 },
+              "level": { "enum": ["fatal", "error", "warning", "info", "debug"] },
+              "data": { "type": "object" }
+            }
+          }
+        },
+        "tags": {
+          "type": "object",
+          "maxProperties": 50,
+          "propertyNames": { "maxLength": 32, "pattern": "^[A-Za-z0-9_.:-]+$" },
+          "additionalProperties": { "type": "string", "maxLength": 200 }
+        },
+        "extra": { "type": "object" },
+        "fingerprint": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 200 } }
+      }
+    },
+    "exception": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "value": { "type": "string", "maxLength": 10000 },
+        "mechanism": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "maxLength": 64 },
+            "handled": { "type": "boolean" }
+          }
+        },
+        "stacktrace": {
+          "type": "object",
+          "required": ["frames"],
+          "properties": {
+            "frames": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/frame" } }
+          }
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["in_app"],
+      "anyOf": [{ "required": ["filename"] }, { "required": ["function"] }],
+      "properties": {
+        "filename": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "abs_path": { "type": "string", "maxLength": 2000 },
+        "function": { "type": ["string", "null"], "maxLength": 300 },
+        "module": { "type": "string", "maxLength": 300 },
+        "lineno": { "type": "integer", "minimum": 1 },
+        "colno": { "type": "integer", "minimum": 1 },
+        "in_app": { "type": "boolean" },
+        "pre_context": { "type": "array", "maxItems": 5, "items": { "type": "string", "maxLength": 300 } },
+        "context_line": { "type": "string", "maxLength": 300 },
+        "post_context": { "type": "array", "maxItems": 5, "items": { "type": "string", "maxLength": 300 } }
+      }
+    },
+    "securityEvent": {
+      "type": "object",
+      "required": ["signal", "ip", "count", "window", "samples"],
+      "properties": {
+        "signal": { "enum": ["not_found", "auth_failure", "access_denied", "blocked"] },
+        "ip": { "$ref": "#/$defs/ip" },
+        "count": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "window": {
+          "type": "object",
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "$ref": "#/$defs/datetime" },
+            "end": { "$ref": "#/$defs/datetime" }
+          }
+        },
+        "samples": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "required": ["at", "method", "path"],
+            "properties": {
+              "at": { "$ref": "#/$defs/datetime" },
+              "method": { "type": "string", "pattern": "^[A-Z]{3,10}$" },
+              "path": { "type": "string", "minLength": 1, "maxLength": 2000 },
+              "query": { "$ref": "#/$defs/filteredMap" },
+              "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+              "user_agent": { "type": "string", "maxLength": 512 }
+            }
+          }
+        },
+        "distinct_paths": { "type": "integer", "minimum": 1 },
+        "distinct_accounts": { "type": "integer", "minimum": 1 },
+        "source": { "enum": ["live", "log"] }
+      }
+    }
+  }
+}

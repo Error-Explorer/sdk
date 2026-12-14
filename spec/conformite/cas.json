@@ -1,0 +1,895 @@
+{
+ "description": "Cas de conformité du protocole d'envoi v1. Chaque SDK vérifie qu'il produit des corps valides (niveau schema) ; ingest. rejoue toutes les requêtes et compare les réponses. Les signatures sont recalculées par verifier.py.",
+ "cle_de_test": {
+  "X-EE-Key": "eek_TestCle000000000000000",
+  "secret": "ees_TestSecret000000000000000000000000000000000",
+  "ancien_secret": "ees_AncienSecret0000000000000000000000000000000",
+  "note": "Clés fictives réservées aux tests ; ancien_secret est en période de grâce.",
+  "cle_publique": "eepk_TestPublique0000000000",
+  "origines_autorisees": [
+   "https://boulangerie-martin.fr"
+  ]
+ },
+ "horloge_du_serveur": 1797220800,
+ "cas": [
+  {
+   "id": "E01",
+   "titre": "Erreur complète avec exception, requête et adresse",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=da88285f6d9003c7638a1f161f69e4cb13e946a7b857eb9ca07fb3b5ac66edc7"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1
+   }
+  },
+  {
+   "id": "E02",
+   "titre": "Erreur sans exception, avec seulement un message",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=7be74e0c5eb7e86c3d4e68aa5f104c41a109ce4b79dd962c02e51f8f5edb8bb3"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"},\"message\":\"Paiement refusé pour la commande 4521\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1
+   }
+  },
+  {
+   "id": "E03",
+   "titre": "Signal de sécurité regroupé (340 × 404 en 1 min)",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=4b215e7f5cd321a5cabc905b9ae6b8be0678fac92ebaf5c9b0409419228031b1"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"not_found\",\"ip\":\"45.146.164.110\",\"count\":340,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.412Z\",\"method\":\"GET\",\"path\":\"/.env\",\"status\":404,\"user_agent\":\"Mozilla/5.0 zgrab/0.x\"},{\"at\":\"2026-12-14T02:22:31.077Z\",\"method\":\"GET\",\"path\":\"/phpmyadmin/\",\"status\":404}],\"distinct_paths\":212,\"source\":\"live\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1
+   }
+  },
+  {
+   "id": "E04",
+   "titre": "Lot mixte : une erreur et un signal",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=347be3b25b373926f9450f3026a13c6159411bafe6232bf810d6b641ad8818c7"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"not_found\",\"ip\":\"45.146.164.110\",\"count\":340,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.412Z\",\"method\":\"GET\",\"path\":\"/.env\",\"status\":404,\"user_agent\":\"Mozilla/5.0 zgrab/0.x\"},{\"at\":\"2026-12-14T02:22:31.077Z\",\"method\":\"GET\",\"path\":\"/phpmyadmin/\",\"status\":404}],\"distinct_paths\":212,\"source\":\"live\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 2
+   }
+  },
+  {
+   "id": "E05",
+   "titre": "Signal envoyé occurrence par occurrence (count 1, PHP sans APCu)",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=829fd4fb05e5174bb88aaad646ce4b0f2ac5963b23a2b663c0741615a760f720"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"not_found\",\"ip\":\"45.146.164.110\",\"count\":1,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.412Z\",\"method\":\"GET\",\"path\":\"/.env\",\"status\":404,\"user_agent\":\"Mozilla/5.0 zgrab/0.x\"}],\"source\":\"live\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1
+   }
+  },
+  {
+   "id": "E06",
+   "titre": "Signal relu dans les journaux par l'extension WordPress",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=2af0516a7a4a7afb8f1f4c4088135e4b3a2ddec9cdc90a77360c9d840888d14c"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/wordpress\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"auth_failure\",\"ip\":\"45.146.164.110\",\"count\":1240,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.000Z\",\"method\":\"POST\",\"path\":\"/wp-login.php\",\"status\":200}],\"distinct_paths\":212,\"source\":\"log\",\"distinct_accounts\":1}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1
+   }
+  },
+  {
+   "id": "E07",
+   "titre": "Requête bloquée par la liste de blocage",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=dd0d62d2e69929f3be08d97f5e079e29fa97bec931e5756a8dddd5eba36ce996"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"blocked\",\"ip\":\"45.146.164.110\",\"count\":12,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:45:01.000Z\",\"method\":\"GET\",\"path\":\"/produits\",\"query\":{\"id\":\"1' AND SLEEP(5) --\"},\"status\":403}],\"distinct_paths\":212,\"source\":\"live\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1
+   }
+  },
+  {
+   "id": "I01",
+   "titre": "Version d'enveloppe inconnue",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=5a47c3e4375e0269482f67c430d744f1da3841d8166538b27bdd182858ad95fe"
+    },
+    "corps": "{\"v\":2,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 400,
+    "erreur_chemin": "/v"
+   }
+  },
+  {
+   "id": "I02",
+   "titre": "Lot vide",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=2f8cd89bbba5e6a1f13df57eb73f4fdd5351d05257ec68a21ec3aa021d7318cc"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 400,
+    "erreur_chemin": "/events"
+   }
+  },
+  {
+   "id": "I03",
+   "titre": "Plus de 100 événements dans un lot",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=a5c67ac4218f36e9908a343d1cd3272ecd9aeda72d5ee0746c4d100b92e4006b"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000000\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000001\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000002\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000003\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000004\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000005\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000006\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000007\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000008\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000009\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000000a\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000000b\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000000c\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000000d\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000000e\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000000f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000010\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000011\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000012\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000013\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000014\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000015\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000016\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000017\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000018\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000019\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000001a\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000001b\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000001c\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000001d\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000001e\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000001f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000020\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000021\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000022\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000023\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000024\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000025\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000026\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000027\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000028\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000029\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000002a\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000002b\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000002c\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000002d\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000002e\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000002f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000030\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000031\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000032\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000033\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000034\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000035\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000036\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000037\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000038\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000039\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000003a\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000003b\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000003c\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000003d\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000003e\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000003f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000040\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000041\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000042\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000043\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000044\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000045\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000046\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000047\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000048\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000049\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000004a\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000004b\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000004c\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000004d\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000004e\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000004f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000050\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000051\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000052\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000053\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000054\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000055\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000056\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000057\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000058\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000059\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000005a\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000005b\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000005c\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000005d\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000005e\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"0000000000000000000000000000005f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000060\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000061\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000062\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000063\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"error\",\"event_id\":\"00000000000000000000000000000064\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 400,
+    "erreur_chemin": "/events"
+   }
+  },
+  {
+   "id": "I04",
+   "titre": "SDK inconnu",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=b3c2873d3bae8370df8d356687c5e354b7b6a698119cb522eae06b7beaf7cfad"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"sentry/php\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 400,
+    "erreur_chemin": "/sdk/name"
+   }
+  },
+  {
+   "id": "R01",
+   "titre": "event_id avec tirets : l'événement est rejeté, le lot passe",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=b12fd4fbcd6cba2e761a71f17bcb64dff7828d33396e4addc1ed7c0a41896f8a"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4-e5a6-4f7c-9d8e-0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"not_found\",\"ip\":\"45.146.164.110\",\"count\":340,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.412Z\",\"method\":\"GET\",\"path\":\"/.env\",\"status\":404,\"user_agent\":\"Mozilla/5.0 zgrab/0.x\"},{\"at\":\"2026-12-14T02:22:31.077Z\",\"method\":\"GET\",\"path\":\"/phpmyadmin/\",\"status\":404}],\"distinct_paths\":212,\"source\":\"live\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "R02",
+   "titre": "Erreur sans message ni exception",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=23f6adf79f7f49c53ba79bff8c0a42887e49dd52bfab3176862bbe3e00ee0a60"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "R03",
+   "titre": "Frame sans in_app",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=373ef3faf230ae927a0419c716efcd0240e0e9eb797234685c254801fb848c44"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"javascript\",\"exceptions\":[{\"type\":\"TypeError\",\"stacktrace\":{\"frames\":[{\"filename\":\"cart.js\",\"lineno\":118}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "R04",
+   "titre": "Trace envoyée en texte (interdit depuis le protocole v2)",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=374d6ac1bbb70acad8a747a145b8c16c8c9b35f45af0e80028c4f23818f1350d"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Exception\",\"stacktrace\":\"#0 /var/www/src/a.php(12): f()\"}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "R05",
+   "titre": "Signal inconnu",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=5fa8ddbc3d3cde080415e5f3febeb641271c3b559e4484a63f7ae6a0812732d7"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"sql_injection\",\"ip\":\"45.146.164.110\",\"count\":340,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.412Z\",\"method\":\"GET\",\"path\":\"/.env\",\"status\":404,\"user_agent\":\"Mozilla/5.0 zgrab/0.x\"},{\"at\":\"2026-12-14T02:22:31.077Z\",\"method\":\"GET\",\"path\":\"/phpmyadmin/\",\"status\":404}],\"distinct_paths\":212,\"source\":\"live\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "R06",
+   "titre": "Adresse IP invalide dans un signal",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=3e0e71789b2ddfa8d71e0360900c451241159cfc228fb2106b4836b0ffd53e3a"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"not_found\",\"ip\":\"45.146.164.999\",\"count\":340,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.412Z\",\"method\":\"GET\",\"path\":\"/.env\",\"status\":404,\"user_agent\":\"Mozilla/5.0 zgrab/0.x\"},{\"at\":\"2026-12-14T02:22:31.077Z\",\"method\":\"GET\",\"path\":\"/phpmyadmin/\",\"status\":404}],\"distinct_paths\":212,\"source\":\"live\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "R07",
+   "titre": "Horodatage sans fuseau UTC",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=1d538c5021a8b38bad18a2ad582348c105b1ffd4d4f4062f0000e5d6cbdd36b0"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T03:25:40+01:00\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "R08",
+   "titre": "Tag non textuel",
+   "niveau": "schema",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=d8968fb1557aeeff2afd765e6ade6449cb852cffc9db32bb81575093b3212995"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"},\"tags\":{\"panier\":3}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "S01",
+   "titre": "Signature faite avec un autre secret",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=f16661bd16e683ea53602537bf6dcadcec4c57f0c68d169ad9ef1018e72d1b0e"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "autre",
+     "chemin": "/v1/events",
+     "valeur": "ees_MauvaisSecret000000000000000000000000000000"
+    }
+   },
+   "attendu": {
+    "statut": 401
+   }
+  },
+  {
+   "id": "S02",
+   "titre": "Signature faite avec l'ancien secret encore en période de grâce",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=5a95f9d1d94f16ad2c145ef7b4a9fadf3b19fd40a467584ac07c4acfc18a6e93"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "ancien_secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1,
+    "contexte": "OLD est l'ancien secret de la clé, remplacé il y a 3 jours"
+   }
+  },
+  {
+   "id": "S03",
+   "titre": "Horodatage vieux de 301 s",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220499",
+     "X-EE-Signature": "v1=1dcd4eefb3f5e30d08c079f56a37288d99b66c2d71da1e0faa2291327cfe9414"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 401
+   }
+  },
+  {
+   "id": "S04",
+   "titre": "Même requête signée rejouée (deuxième envoi)",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=da88285f6d9003c7638a1f161f69e4cb13e946a7b857eb9ca07fb3b5ac66edc7"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 401,
+    "contexte": "rejouer exactement la requête E01 juste avant"
+   }
+  },
+  {
+   "id": "S05",
+   "titre": "Signature calculée pour un autre chemin",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=27b95b0ff03c52b9d4912ce35bc24049ed76f4e57274ff24ae8d0a85a5dde90a"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/blocklist"
+    }
+   },
+   "attendu": {
+    "statut": 401,
+    "contexte": "signature de /v1/blocklist envoyée sur /v1/events"
+   }
+  },
+  {
+   "id": "S06",
+   "titre": "Clé publique depuis une origine autorisée",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eepk_TestPublique0000000000",
+     "Origin": "https://boulangerie-martin.fr"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/browser\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"javascript\",\"exceptions\":[{\"type\":\"TypeError\",\"value\":\"Cannot read properties of null (reading 'price')\",\"stacktrace\":{\"frames\":[{\"filename\":\"https://boulangerie-martin.fr/assets/cart.js\",\"function\":\"lineTotal\",\"lineno\":118,\"colno\":22,\"in_app\":true}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/panier\"}}]}"
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1
+   }
+  },
+  {
+   "id": "S07",
+   "titre": "Clé publique depuis une origine non autorisée",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eepk_TestPublique0000000000",
+     "Origin": "https://exemple-malveillant.com"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/browser\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"javascript\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}"
+   },
+   "attendu": {
+    "statut": 403
+   }
+  },
+  {
+   "id": "S08",
+   "titre": "Signal de sécurité envoyé avec une clé publique",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eepk_TestPublique0000000000",
+     "Origin": "https://boulangerie-martin.fr"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/browser\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"not_found\",\"ip\":\"45.146.164.110\",\"count\":340,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.412Z\",\"method\":\"GET\",\"path\":\"/.env\",\"status\":404,\"user_agent\":\"Mozilla/5.0 zgrab/0.x\"},{\"at\":\"2026-12-14T02:22:31.077Z\",\"method\":\"GET\",\"path\":\"/phpmyadmin/\",\"status\":404}],\"distinct_paths\":212,\"source\":\"live\"}]}"
+   },
+   "attendu": {
+    "statut": 403
+   }
+  },
+  {
+   "id": "S09",
+   "titre": "Doublon : même event_id déjà reçu",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220805",
+     "X-EE-Signature": "v1=6a8b12bee757ad06f950815c7ddf7fbf60981035404938bd1e7187af2c599f73"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "duplicates": 1,
+    "contexte": "E01 a été accepté juste avant (horodatage et signature différents)"
+   }
+  },
+  {
+   "id": "S10",
+   "titre": "Champ inconnu : accepté avec un avertissement",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=6b289a16dde6823afcf03235c77cfda524ddef59bc69fe80e8150a661f63e7a1"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"},\"nouveau_champ\":\"x\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1,
+    "warning_chemin": "/events/0/nouveau_champ"
+   }
+  },
+  {
+   "id": "S11",
+   "titre": "Fenêtre de signal de plus de 300 s",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=da17efef877d05bdc4d3f3f9664431c8ec97a94b1dc338d0f566d49a2f21a122"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"not_found\",\"ip\":\"45.146.164.110\",\"count\":340,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:32:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.412Z\",\"method\":\"GET\",\"path\":\"/.env\",\"status\":404,\"user_agent\":\"Mozilla/5.0 zgrab/0.x\"},{\"at\":\"2026-12-14T02:22:31.077Z\",\"method\":\"GET\",\"path\":\"/phpmyadmin/\",\"status\":404}],\"distinct_paths\":212,\"source\":\"live\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "S12",
+   "titre": "Événement daté de plus de 24 h",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=b6ed906f0294a007d522ef3affda1968577b3bf7edd358730b5f9544cec2db0f"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-13T01:00:00.000Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 0,
+    "rejected_index": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "S13",
+   "titre": "Quota d'erreurs dépassé : jamais de refus",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=347be3b25b373926f9450f3026a13c6159411bafe6232bf810d6b641ad8818c7"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/symfony\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"php\",\"exceptions\":[{\"type\":\"Doctrine\\\\DBAL\\\\Exception\\\\SyntaxErrorException\",\"value\":\"SQLSTATE[42000]: Syntax error or access violation near '1'='1'\",\"mechanism\":{\"type\":\"kernel.exception\",\"handled\":false},\"stacktrace\":{\"frames\":[{\"filename\":\"src/Repository/ProductRepository.php\",\"function\":\"findById\",\"module\":\"App\\\\Repository\\\\ProductRepository\",\"lineno\":88,\"in_app\":true,\"context_line\":\"    return $this->db->fetchAssociative($sql);\"},{\"filename\":\"vendor/doctrine/dbal/src/Connection.php\",\"function\":\"executeQuery\",\"lineno\":1092,\"in_app\":false}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/produits?id=1%27%20OR%20%271%27%3D%271%27%20--\",\"query\":{\"id\":\"1' OR '1'='1' --\"},\"headers\":{\"User-Agent\":\"sqlmap/1.8\"},\"ip\":\"45.146.164.110\"}},{\"type\":\"security\",\"event_id\":\"9f0c3b2a7d6e4f1a8b5c0d9e2f7a6b31\",\"timestamp\":\"2026-12-14T02:22:00.000Z\",\"environment\":\"production\",\"signal\":\"not_found\",\"ip\":\"45.146.164.110\",\"count\":340,\"window\":{\"start\":\"2026-12-14T02:22:00.000Z\",\"end\":\"2026-12-14T02:23:00.000Z\"},\"samples\":[{\"at\":\"2026-12-14T02:22:30.412Z\",\"method\":\"GET\",\"path\":\"/.env\",\"status\":404,\"user_agent\":\"Mozilla/5.0 zgrab/0.x\"},{\"at\":\"2026-12-14T02:22:31.077Z\",\"method\":\"GET\",\"path\":\"/phpmyadmin/\",\"status\":404}],\"distinct_paths\":212,\"source\":\"live\"}]}",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 2,
+    "entete": {
+     "X-EE-Quota": "exceeded"
+    },
+    "contexte": "le site a dépassé son quota mensuel d'erreurs"
+   }
+  },
+  {
+   "id": "S14",
+   "titre": "JSON illisible",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "application/json",
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=d616ec8238ae658cbcd4162e2ececc4a207423b73f6a8bffe18cefc555872b8f"
+    },
+    "corps": "{\"v\":1,\"events\":[",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/events"
+    }
+   },
+   "attendu": {
+    "statut": 400
+   }
+  },
+  {
+   "id": "B01",
+   "titre": "Liste de blocage, première lecture",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "GET",
+    "chemin": "/v1/blocklist",
+    "entetes": {
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=b75ef6ac7e835e3679a5510a95b6d475847ea45f299449b6a68f263c381fdba6"
+    },
+    "corps": "",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/blocklist"
+    }
+   },
+   "attendu": {
+    "statut": 200,
+    "corps_contient": [
+     "version",
+     "refresh_after",
+     "entries"
+    ]
+   }
+  },
+  {
+   "id": "B02",
+   "titre": "Liste de blocage inchangée",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "GET",
+    "chemin": "/v1/blocklist",
+    "entetes": {
+     "X-EE-Key": "eek_TestCle000000000000000",
+     "X-EE-Timestamp": "1797220800",
+     "X-EE-Signature": "v1=b75ef6ac7e835e3679a5510a95b6d475847ea45f299449b6a68f263c381fdba6",
+     "If-None-Match": "\"bl-7f3a9c\""
+    },
+    "corps": "",
+    "signe_avec": {
+     "secret": "secret",
+     "chemin": "/v1/blocklist"
+    }
+   },
+   "attendu": {
+    "statut": 304,
+    "contexte": "la version courante est bl-7f3a9c"
+   }
+  },
+  {
+   "id": "B03",
+   "titre": "Liste de blocage avec une clé publique",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "GET",
+    "chemin": "/v1/blocklist",
+    "entetes": {
+     "X-EE-Key": "eepk_TestPublique0000000000",
+     "Origin": "https://boulangerie-martin.fr"
+    },
+    "corps": ""
+   },
+   "attendu": {
+    "statut": 403
+   }
+  }
+ ]
+}
