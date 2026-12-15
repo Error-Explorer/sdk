@@ -266,6 +266,7 @@ Le traitement (pas `ingest.`) applique le même filtre une seconde fois, pour le
 
 - Par défaut, le SDK prend l'adresse de la connexion (`REMOTE_ADDR`).
 - Il ne lit `X-Forwarded-For` ou `Forwarded` **que** si l'adresse de la connexion appartient à la liste `trusted_proxies` de sa configuration. Il prend alors la première adresse de droite à gauche qui n'est pas un proxy de confiance.
+- Il lit un seul de ces deux en-têtes, celui que la configuration désigne (`X-Forwarded-For` par défaut), jamais l'autre : un proxy qui pose l'un laisse souvent passer l'autre tel que le visiteur l'a forgé.
 - Sans cette règle, n'importe quel attaquant pourrait se faire passer pour une autre adresse, ou faire bloquer celle d'un innocent.
 - Conservation : l'adresse complète est gardée 7 jours pour la détection, puis tronquée (dernier octet en IPv4, 80 derniers bits en IPv6), **sauf** si elle est liée à un incident ; elle reste alors complète tant que l'incident est conservé. C'est ce que montre la fiche erreur (« complète, liée à un incident »).
 

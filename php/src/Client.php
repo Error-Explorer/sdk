@@ -80,7 +80,7 @@ final class Client
     /** Client de production : transport HTTP, mémoire partagée choisie selon l'hébergement, requête en cours. */
     public static function create(Options $options): self
     {
-        $request = Request::fromGlobals($options->trustedProxies);
+        $request = Request::fromGlobals($options->trustedProxies, $options->forwardedHeader);
 
         return new self(
             $options,

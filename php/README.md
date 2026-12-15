@@ -81,6 +81,7 @@ Dans un worker ou une tâche longue, `ErrorExplorer::flush()` envoie ce qui atte
 | `project_root` | racine du projet Composer | Les chemins des frames lui sont relatifs ; `vendor/` n'appartient pas à l'application. |
 | `in_app_exclude` | `[]` | Dossiers à exclure de l'application en plus de `vendor/`, `node_modules/`, `wp-includes/`, `wp-admin/`. |
 | `trusted_proxies` | `[]` | Adresses ou plages CIDR des proxys dont on lit `X-Forwarded-For`. Sans elles, l'adresse de la connexion fait foi : un visiteur ne peut ni se faire passer pour un autre ni faire bloquer un innocent. |
+| `forwarded_header` | `x-forwarded-for` | En-tête posé par ces proxys : `x-forwarded-for` ou `forwarded`. L'autre n'est jamais lu : un visiteur pourrait l'avoir forgé. |
 | `send_pii` | `false` | Envoie aussi l'e-mail et le nom de l'utilisateur. |
 | `sensitive_keys` | `[]` | Clés à filtrer en plus de la liste du protocole. |
 | `error_types` | `E_ALL` sauf dépréciations | Types d'erreurs PHP remontés, dans la limite de `error_reporting()`. |

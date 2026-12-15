@@ -41,7 +41,7 @@ final class Factory
      * @param array<mixed>         $query
      * @param list<string>         $trustedProxies
      */
-    public static function request(array $server = [], array $query = [], array $trustedProxies = []): Request
+    public static function request(array $server = [], array $query = [], array $trustedProxies = [], string $forwardedHeader = 'x-forwarded-for'): Request
     {
         return new Request($server + [
             'REQUEST_METHOD' => 'GET',
@@ -50,7 +50,7 @@ final class Factory
             'HTTPS' => 'on',
             'REMOTE_ADDR' => '45.146.164.110',
             'HTTP_USER_AGENT' => 'Mozilla/5.0',
-        ], $query, $trustedProxies);
+        ], $query, $trustedProxies, $forwardedHeader);
     }
 
     /**

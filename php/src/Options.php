@@ -34,6 +34,8 @@ final class Options
     public array $sensitiveKeys = [];
     /** @var list<string> adresses ou plages CIDR des proxys dont on lit X-Forwarded-For (§6.3) */
     public array $trustedProxies = [];
+    /** En-tête posé par ces proxys : `x-forwarded-for` ou `forwarded`. L'autre n'est jamais lu. */
+    public string $forwardedHeader = 'x-forwarded-for';
     /** Installe les gestionnaires d'erreurs, d'exceptions et d'arrêt. */
     public bool $registerHandlers = true;
     /** Types d'erreurs PHP remontés, dans la limite de error_reporting(). */
@@ -162,6 +164,13 @@ final class Options
                     }
                 }
                 $this->trustedProxies = $proxies;
+                break;
+            case 'forwarded_header':
+                if (\in_array($value, ['x-forwarded-for', 'forwarded'], true)) {
+                    $this->forwardedHeader = $value;
+                } else {
+                    $this->problem($name);
+                }
                 break;
             case 'send_pii':
             case 'register_handlers':

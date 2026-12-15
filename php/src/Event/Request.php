@@ -21,6 +21,7 @@ final class Request
     private array $query;
     /** @var list<string> */
     private array $trustedProxies;
+    private string $forwardedHeader;
     private bool $ipResolved = false;
     private ?string $ip = null;
 
@@ -28,16 +29,18 @@ final class Request
      * @param array<string, mixed> $server
      * @param array<mixed>         $query
      * @param list<string>         $trustedProxies
+     * @param string               $forwardedHeader `x-forwarded-for` ou `forwarded`
      */
-    public function __construct(array $server, array $query, array $trustedProxies)
+    public function __construct(array $server, array $query, array $trustedProxies, string $forwardedHeader = 'x-forwarded-for')
     {
         $this->server = $server;
         $this->query = $query;
         $this->trustedProxies = $trustedProxies;
+        $this->forwardedHeader = $forwardedHeader;
     }
 
     /** @param list<string> $trustedProxies */
-    public static function fromGlobals(array $trustedProxies): ?self
+    public static function fromGlobals(array $trustedProxies, string $forwardedHeader = 'x-forwarded-for'): ?self
     {
         if (\PHP_SAPI === 'cli' || \PHP_SAPI === 'phpdbg' || !isset($_SERVER['REQUEST_METHOD'])) {
             return null;
@@ -48,7 +51,7 @@ final class Request
             $server[(string) $name] = $value;
         }
 
-        return new self($server, $_GET, $trustedProxies);
+        return new self($server, $_GET, $trustedProxies, $forwardedHeader);
     }
 
     public function method(): string
@@ -191,12 +194,18 @@ final class Request
         return false;
     }
 
-    /** @return list<string> */
+    /**
+     * Un seul en-tête, celui que posent les proxys de confiance : se rabattre sur l'autre laisserait passer celui
+     * qu'un visiteur a forgé et que le proxy ne touche pas.
+     *
+     * @return list<string>
+     */
     private function forwardedChain(): array
     {
-        $xff = $this->string('HTTP_X_FORWARDED_FOR');
-        if (null !== $xff && '' !== trim($xff)) {
-            return array_map('trim', explode(',', $xff));
+        if ('x-forwarded-for' === $this->forwardedHeader) {
+            $xff = $this->string('HTTP_X_FORWARDED_FOR');
+
+            return null === $xff || '' === trim($xff) ? [] : array_map('trim', explode(',', $xff));
         }
         $forwarded = $this->string('HTTP_FORWARDED');
         if (null === $forwarded || '' === trim($forwarded)) {

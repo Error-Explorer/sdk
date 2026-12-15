@@ -26,9 +26,20 @@ final class RequestTest extends TestCase
 
     public function testForwardedHeader(): void
     {
-        $request = Factory::request(['REMOTE_ADDR' => '10.0.0.2', 'HTTP_FORWARDED' => 'for=192.0.2.60;proto=https, for="[2001:db8:cafe::17]:4711"'], [], ['10.0.0.2']);
+        $request = Factory::request(['REMOTE_ADDR' => '10.0.0.2', 'HTTP_FORWARDED' => 'for=192.0.2.60;proto=https, for="[2001:db8:cafe::17]:4711"'], [], ['10.0.0.2'], 'forwarded');
 
         self::assertSame('2001:db8:cafe::17', $request->clientIp());
+    }
+
+    public function testTheOtherForwardingHeaderIsNeverRead(): void
+    {
+        // Le proxy pose Forwarded ; le X-Forwarded-For forgé par le visiteur traverse sans être touché.
+        $forwarded = Factory::request(['REMOTE_ADDR' => '10.0.0.2', 'HTTP_X_FORWARDED_FOR' => '1.2.3.4', 'HTTP_FORWARDED' => 'for=203.0.113.50'], [], ['10.0.0.2'], 'forwarded');
+        // Le proxy pose X-Forwarded-For ; un Forwarded forgé est ignoré, même sans X-Forwarded-For.
+        $xff = Factory::request(['REMOTE_ADDR' => '10.0.0.2', 'HTTP_FORWARDED' => 'for=1.2.3.4'], [], ['10.0.0.2']);
+
+        self::assertSame('203.0.113.50', $forwarded->clientIp());
+        self::assertSame('10.0.0.2', $xff->clientIp());
     }
 
     public function testUnreadableForwardedEntryStopsAtLastSafeAddress(): void
