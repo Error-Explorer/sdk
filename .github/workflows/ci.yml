@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  spec:
+    name: Protocole
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "jsonschema>=4"
+      - run: python3 spec/conformite/verifier.py
+
+  php:
+    name: SDK PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5"]
+    defaults:
+      run:
+        working-directory: php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: apcu, curl, zlib, mbstring
+          ini-values: apc.enable_cli=1
+          coverage: none
+      # Les dépendances sont résolues pour PHP 7.4 (config.platform) : les mêmes sur toutes les versions.
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpunit
+      - run: composer analyse
+        if: matrix.php == '8.5'

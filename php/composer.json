@@ -1,0 +1,54 @@
+{
+    "name": "error-explorer/php",
+    "description": "SDK PHP d'Error Explorer : suivi d'erreurs et détection d'attaques pour les sites web.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "error-tracking",
+        "monitoring",
+        "security",
+        "exceptions"
+    ],
+    "homepage": "https://www.error-explorer.eu",
+    "require": {
+        "php": ">=7.4",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "opis/json-schema": "^2.4",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^9.6"
+    },
+    "suggest": {
+        "ext-curl": "Envoi plus fiable, avec un délai de connexion séparé.",
+        "ext-apcu": "Regroupement des signaux de sécurité et cache de la liste de blocage en mémoire partagée.",
+        "ext-zlib": "Compression des envois.",
+        "ext-mbstring": "Troncature plus rapide des textes."
+    },
+    "autoload": {
+        "psr-4": {
+            "ErrorExplorer\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ErrorExplorer\\Tests\\": "tests/"
+        },
+        "classmap": [
+            "tests/Fixtures/vendor/"
+        ]
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": [
+            "phpstan analyse --no-progress",
+            "phpstan analyse --no-progress -c phpstan-tests.neon"
+        ]
+    }
+}

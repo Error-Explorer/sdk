@@ -1,0 +1,7 @@
+# Le code du SDK au niveau maximal ; les tests à part (phpstan-tests.neon), sans la rigueur sur `mixed` que
+# rendraient pénible les corps JSON décodés.
+parameters:
+    level: max
+    phpVersion: 70400
+    paths:
+        - src

@@ -254,7 +254,7 @@ If-None-Match: "bl-7f3a9c"                     (facultatif)
 
 ### 6.1 Filtrage dans le SDK
 
-Avant l'envoi, le SDK remplace par `[Filtered]` la valeur de toute clé dont le nom contient, sans tenir compte de la casse : `password`, `passwd`, `pwd`, `secret`, `token`, `api_key`, `apikey`, `auth`, `authorization`, `cookie`, `session`, `csrf`, `credit`, `card`, `iban`, `cvv`. Le filtrage s'applique à `request.query`, `request.headers`, `request.url`, `samples[].query`, `extra`, `contexts` et `breadcrumbs[].data`.
+Avant l'envoi, le SDK remplace par `[Filtered]` la valeur de toute clé dont le nom contient, sans tenir compte de la casse ni des séparateurs (`X-Api-Key`, `api.key` et `apiKey` valent `api_key`) : `password`, `passwd`, `pwd`, `secret`, `token`, `api_key`, `apikey`, `auth`, `authorization`, `cookie`, `session`, `csrf`, `credit`, `card`, `iban`, `cvv`. Le filtrage s'applique à `request.query`, `request.headers`, `request.url`, `samples[].query`, `extra`, `contexts` et `breadcrumbs[].data`.
 
 Les en-têtes `Authorization`, `Cookie`, `Set-Cookie`, `Proxy-Authorization` et les en-têtes `X-EE-*` ne sont jamais envoyés, même filtrés. La liste de clés est complétable dans la configuration du SDK.
 
