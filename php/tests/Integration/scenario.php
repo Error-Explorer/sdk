@@ -17,7 +17,7 @@ use ErrorExplorer\Transport\Transport;
 
 require __DIR__.'/../../vendor/autoload.php';
 
-[, $scenario, $output] = $argv;
+[, $scenario, $output] = array_map('strval', (array) ($_SERVER['argv'] ?? []));
 
 $transport = new class($output) implements Transport {
     private string $output;

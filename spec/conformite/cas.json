@@ -824,6 +824,59 @@
    }
   },
   {
+   "id": "S15",
+   "titre": "Fermeture de page : clé publique dans l'adresse, corps en text/plain",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events?key=eepk_TestPublique0000000000",
+    "entetes": {
+     "Content-Type": "text/plain;charset=UTF-8",
+     "Origin": "https://boulangerie-martin.fr"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/browser\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"javascript\",\"exceptions\":[{\"type\":\"TypeError\",\"value\":\"Cannot read properties of null (reading 'price')\",\"stacktrace\":{\"frames\":[{\"filename\":\"https://boulangerie-martin.fr/assets/cart.js\",\"function\":\"lineTotal\",\"lineno\":118,\"colno\":22,\"in_app\":true}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/panier\"}}]}"
+   },
+   "attendu": {
+    "statut": 202,
+    "accepted": 1
+   }
+  },
+  {
+   "id": "S16",
+   "titre": "Identifiant de clé serveur dans l'adresse : refusé",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events?key=eek_TestCle000000000000000",
+    "entetes": {
+     "Content-Type": "application/json",
+     "Origin": "https://boulangerie-martin.fr"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/browser\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"javascript\",\"exceptions\":[{\"type\":\"TypeError\",\"value\":\"Cannot read properties of null (reading 'price')\",\"stacktrace\":{\"frames\":[{\"filename\":\"https://boulangerie-martin.fr/assets/cart.js\",\"function\":\"lineTotal\",\"lineno\":118,\"colno\":22,\"in_app\":true}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/panier\"}}]}"
+   },
+   "attendu": {
+    "statut": 401
+   }
+  },
+  {
+   "id": "S17",
+   "titre": "text/plain sans clé publique dans l'adresse : refusé",
+   "niveau": "ingest",
+   "requete": {
+    "methode": "POST",
+    "chemin": "/v1/events",
+    "entetes": {
+     "Content-Type": "text/plain;charset=UTF-8",
+     "Origin": "https://boulangerie-martin.fr",
+     "X-EE-Key": "eepk_TestPublique0000000000"
+    },
+    "corps": "{\"v\":1,\"sent_at\":\"2026-12-14T02:26:04.118Z\",\"sdk\":{\"name\":\"error-explorer/browser\",\"version\":\"1.0.0\"},\"events\":[{\"type\":\"error\",\"event_id\":\"b6f1c2d4e5a64f7c9d8e0a1b2c3d4e5f\",\"timestamp\":\"2026-12-14T02:25:40.412Z\",\"environment\":\"production\",\"release\":\"catalogue@1.8.0\",\"level\":\"error\",\"platform\":\"javascript\",\"exceptions\":[{\"type\":\"TypeError\",\"value\":\"Cannot read properties of null (reading 'price')\",\"stacktrace\":{\"frames\":[{\"filename\":\"https://boulangerie-martin.fr/assets/cart.js\",\"function\":\"lineTotal\",\"lineno\":118,\"colno\":22,\"in_app\":true}]}}],\"request\":{\"method\":\"GET\",\"url\":\"https://boulangerie-martin.fr/panier\"}}]}"
+   },
+   "attendu": {
+    "statut": 415
+   }
+  },
+  {
    "id": "B01",
    "titre": "Liste de blocage, première lecture",
    "niveau": "ingest",

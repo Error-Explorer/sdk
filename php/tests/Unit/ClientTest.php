@@ -161,6 +161,23 @@ final class ClientTest extends TestCase
         self::assertSame(['equipe' => 'boutique'], $transport->events()[0]['tags']);
     }
 
+    /** §6.1 : le nom du contexte `session` (identifiant anonyme) n'est pas filtré, ce qu'il contient l'est. */
+    public function testSessionContextKeepsItsNameButNotItsSecrets(): void
+    {
+        $transport = new FakeTransport();
+        $client = Factory::client($transport);
+        $client->scope()->setContext('session', ['id' => 'v-8f2c', 'token' => 'abc']);
+        $client->scope()->setContext('app', ['session' => 'abc']);
+        $client->scope()->setExtra('session', 'abc');
+
+        $client->captureMessage('visible');
+
+        $event = $transport->events()[0];
+        self::assertSame(['id' => 'v-8f2c', 'token' => '[Filtered]'], $event['contexts']['session']);
+        self::assertSame(['session' => '[Filtered]'], $event['contexts']['app']);
+        self::assertSame(['session' => '[Filtered]'], $event['extra']);
+    }
+
     public function testDisabledWithoutKey(): void
     {
         $transport = new FakeTransport();

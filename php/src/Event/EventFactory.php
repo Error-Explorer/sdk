@@ -229,7 +229,7 @@ final class EventFactory
             $event['user'] = $user;
         }
         $contexts = ['runtime' => ['name' => 'php', 'version' => \PHP_VERSION, 'sapi' => \PHP_SAPI], 'os' => ['name' => \PHP_OS_FAMILY]] + $scope->contexts();
-        $event['contexts'] = Normalizer::object($this->scrubber->scrub(Normalizer::tree($contexts, 20)));
+        $event['contexts'] = Normalizer::object($this->scrubber->scrub(Normalizer::tree($contexts, 20), ['session']));
         $breadcrumbs = [];
         foreach ($scope->breadcrumbs() as $crumb) {
             if (isset($crumb['data']) && \is_array($crumb['data'])) {

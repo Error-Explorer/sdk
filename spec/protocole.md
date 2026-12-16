@@ -80,6 +80,11 @@ Origin: https://boulangerie-martin.fr
 - Seuls les événements `error` sont acceptés. Un événement `security` envoyé avec une clé publique est refusé (`403`) : un navigateur ne voit ni les 404 ni les échecs de connexion du serveur, et ce canal est falsifiable.
 - Les événements du navigateur sont marqués **peu fiables** : ils ne déclenchent jamais seuls un incident de sécurité *(décidé)*.
 - Limite de débit plus basse que pour une clé serveur (§7).
+- **Envoi à la fermeture de la page** *(décidé le 2026-12-16)* : `navigator.sendBeacon` ne peut poser aucun en-tête et n'envoie sans pré-vérification CORS que du `text/plain`. Pour ce seul cas, `POST /v1/events?key=eepk_…` est accepté, sans `X-EE-Key`, avec `Content-Type: text/plain` (le corps reste l'enveloppe JSON). Trois limites :
+  - seule une clé publique est lue dans l'adresse ; un identifiant `eek_` y est refusé (`401`), puisqu'il ne doit jamais apparaître dans une adresse, et `text/plain` n'est accepté qu'avec cette clé ;
+  - le contrôle d'`Origin` est le même ;
+  - les événements `security` restent refusés (`403`).
+  La clé publique apparaît alors dans les journaux d'accès, ce qui est sans conséquence : elle est déjà lisible dans le code de toute page du site.
 
 ## 4. L'envoi d'un lot : `POST /v1/events`
 
@@ -256,11 +261,13 @@ If-None-Match: "bl-7f3a9c"                     (facultatif)
 
 Avant l'envoi, le SDK remplace par `[Filtered]` la valeur de toute clé dont le nom contient, sans tenir compte de la casse ni des séparateurs (`X-Api-Key`, `api.key` et `apiKey` valent `api_key`) : `password`, `passwd`, `pwd`, `secret`, `token`, `api_key`, `apikey`, `auth`, `authorization`, `cookie`, `session`, `csrf`, `credit`, `card`, `iban`, `cvv`. Le filtrage s'applique à `request.query`, `request.headers`, `request.url`, `samples[].query`, `extra`, `contexts` et `breadcrumbs[].data`.
 
+Exception *(décidée le 2026-12-16)* : le nom du contexte `contexts.session` (identifiant anonyme créé par le SDK, §4.3) n'est pas filtré ; les clés qu'il contient le sont normalement (`contexts.session.id` est gardé, `contexts.session.token` filtré). L'exception ne vaut que pour ce nom, à cette place : `extra.session` ou `contexts.app.session` restent filtrés.
+
 Les en-têtes `Authorization`, `Cookie`, `Set-Cookie`, `Proxy-Authorization` et les en-têtes `X-EE-*` ne sont jamais envoyés, même filtrés. La liste de clés est complétable dans la configuration du SDK.
 
 ### 6.2 Second filet côté serveur
 
-Le traitement (pas `ingest.`) applique le même filtre une seconde fois, pour les clés qui auraient échappé au SDK. Il ne modifie rien d'autre : pas de nettoyage HTML, l'échappement se fait à l'affichage.
+Le traitement (pas `ingest.`) applique le même filtre une seconde fois, avec la même exception, pour les clés qui auraient échappé au SDK. Il ne modifie rien d'autre : pas de nettoyage HTML, l'échappement se fait à l'affichage.
 
 ### 6.3 Adresse du client *(décidé le 2026-12-14)*
 
@@ -279,7 +286,7 @@ Le traitement (pas `ingest.`) applique le même filtre une seconde fois, pour le
 | `401` | Clé inconnue, signature fausse, horodatage hors fenêtre, rejeu | Ne pas renvoyer ; suspendre l'envoi jusqu'au redémarrage et le signaler une fois en local. |
 | `403` | Site désactivé, origine non autorisée, événement `security` avec une clé publique | Ne pas renvoyer. |
 | `413` | Corps > 1 Mo compressé ou > 5 Mo décompressé | Couper le lot en deux et renvoyer. |
-| `415` | Autre chose que `application/json`, ou compression autre que `gzip` | Ne pas renvoyer. |
+| `415` | Autre chose que `application/json` (ou `text/plain` avec `?key=eepk_…`, §3.3), ou compression autre que `gzip` | Ne pas renvoyer. |
 | `429` | **Limite de débit** uniquement. En-tête `Retry-After` (secondes) | Suspendre tous les envois pendant `Retry-After`. |
 | `5xx`, délai dépassé | Panne | Renvoyer selon §8. |
 
@@ -307,7 +314,7 @@ Le traitement (pas `ingest.`) applique le même filtre une seconde fois, pour le
 - Délai d'envoi : 2 s pour se connecter, 5 s au total.
 - PHP : l'envoi se fait après la réponse au visiteur (`fastcgi_finish_request()` ou fonction d'arrêt), une tentative plus **un** renvoi après 1 s. Un processus PHP ne survit pas à la requête ; il n'y a donc pas de file en mémoire.
 - Processus longs (workers Messenger, files Laravel, navigateur) : file en mémoire de **100 événements ou 1 Mo**, renvois après 1, 2, 4, 8 puis 16 s, avec le même `event_id`. Quand la file est pleine, les plus anciens sont abandonnés et comptés ; le compte part dans `extra.dropped` de l'événement suivant *(décidé : « les SDK gardent les événements en mémoire, limite fixe, et réessaient »)*.
-- Navigateur : `navigator.sendBeacon` à la fermeture de la page.
+- Navigateur : `navigator.sendBeacon` à la fermeture de la page, avec la clé publique dans l'adresse (§3.3).
 - Après un `429`, le SDK respecte `Retry-After` pour tout le processus.
 
 ## 9. Limites et troncature (côté SDK)
