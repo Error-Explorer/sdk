@@ -20,6 +20,7 @@ use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\Compilers\BladeCompiler;
 
 /**
  * Paquet Laravel d'Error Explorer, construit sur le SDK PHP. Le SDK s'initialise à l'enregistrement du fournisseur : la
@@ -51,6 +52,10 @@ final class ErrorExplorerServiceProvider extends ServiceProvider
             return;
         }
         $this->reportExceptions();
+        // @errorExplorer, ou @errorExplorer($nonce) avec une politique CSP : le SDK navigateur dans le <head>.
+        $this->callAfterResolving('blade.compiler', static function (BladeCompiler $blade): void {
+            $blade->directive('errorExplorer', static fn (string $nonce): string => '<?php echo \\ErrorExplorer\\ErrorExplorer::browserScript([], '.('' === trim($nonce) ? 'null' : $nonce).'); ?>');
+        });
 
         /** @var Dispatcher $events */
         $events = $this->app->make(Dispatcher::class);
@@ -180,7 +185,7 @@ final class ErrorExplorerServiceProvider extends ServiceProvider
             'sdk_name' => 'error-explorer/laravel',
             'sdk_version' => self::VERSION,
         ];
-        foreach (['endpoint', 'release', 'commit'] as $name) {
+        foreach (['endpoint', 'release', 'commit', 'public_key'] as $name) {
             $value = $this->config($name);
             if (\is_string($value) && '' !== $value) {
                 $options[$name] = $value;

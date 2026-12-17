@@ -79,6 +79,13 @@ final class Settings
         }
         $out['secret'] = $secret;
 
+        $public = $text('public_key');
+        if ('' !== $public && 1 !== preg_match('/^eepk_[0-9A-Za-z]{22}$/', $public)) {
+            add_settings_error(Config::OPTION, 'public_key', __('La clé publique commence par « eepk_ » suivi de 22 lettres ou chiffres.', 'error-explorer'));
+            $public = is_string($saved['public_key'] ?? null) ? $saved['public_key'] : '';
+        }
+        $out['public_key'] = $public;
+
         $environment = strtolower($text('environment'));
         $out['environment'] = 1 === preg_match('/^[a-z0-9][a-z0-9._-]{0,63}$/', $environment) ? $environment : '';
         $out['release'] = mb_substr($text('release'), 0, 200);
@@ -205,6 +212,7 @@ final class Settings
                     <?php
                     $field('key', __('Identifiant de clé', 'error-explorer'), __('Commence par <code>eek_</code>.', 'error-explorer'));
         $field('secret', __('Secret', 'error-explorer'), __('Commence par <code>ees_</code>. Il n’est jamais réaffiché ici : laissez le champ vide pour garder celui qui est enregistré.', 'error-explorer'), 'password');
+        $field('public_key', __('Clé publique', 'error-explorer'), __('Commence par <code>eepk_</code>. Facultative : avec elle, les erreurs JavaScript des visiteurs remontent aussi. Elle est visible dans le code des pages : ce n’est pas un secret.', 'error-explorer'));
         ?>
                 </tbody></table>
 

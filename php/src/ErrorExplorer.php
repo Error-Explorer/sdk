@@ -135,6 +135,29 @@ final class ErrorExplorer
         }
     }
 
+    /**
+     * Balises <script> du SDK navigateur, à placer dans le <head> : erreurs JavaScript des visiteurs. Reprend la clé
+     * publique (option public_key), l'adresse de réception, l'environnement et la version du SDK PHP ; $config les
+     * complète ou les remplace (options du SDK navigateur). Chaîne vide sans clé publique.
+     *
+     * @param array<string, mixed> $config
+     */
+    public static function browserScript(array $config = [], ?string $nonce = null): string
+    {
+        try {
+            $options = null === self::$client ? null : self::$client->options();
+
+            return Browser::script($config + (null === $options ? [] : [
+                'key' => $options->publicKey,
+                'endpoint' => $options->endpoint,
+                'environment' => $options->environment,
+                'release' => $options->release,
+            ]), $nonce);
+        } catch (\Throwable $e) {
+            return '';
+        }
+    }
+
     /** Statut décidé par l'application quand la réponse en porte un autre (une 404 redirigée, par exemple). */
     public static function setResponseStatus(int $status): void
     {

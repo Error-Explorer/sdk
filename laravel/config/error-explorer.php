@@ -5,6 +5,8 @@ return [
     'enabled' => env('ERROR_EXPLORER_ENABLED', true),
     'key' => env('ERROR_EXPLORER_KEY', ''),
     'secret' => env('ERROR_EXPLORER_SECRET', ''),
+    // Clé publique (eepk_…) du SDK navigateur : @errorExplorer dans le <head> de la mise en page.
+    'public_key' => env('ERROR_EXPLORER_PUBLIC_KEY'),
     // Par défaut : celui de Laravel (APP_ENV), « production » pour « prod ».
     'environment' => env('ERROR_EXPLORER_ENVIRONMENT'),
     'release' => env('ERROR_EXPLORER_RELEASE'),

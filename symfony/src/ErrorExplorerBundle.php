@@ -9,6 +9,8 @@ use ErrorExplorer\ErrorExplorer;
 use ErrorExplorer\Symfony\Doctrine\BreadcrumbMiddleware;
 use ErrorExplorer\Symfony\EventSubscriber\ErrorExplorerSubscriber;
 use ErrorExplorer\Symfony\Monolog\BreadcrumbHandler;
+use ErrorExplorer\Symfony\Twig\ErrorExplorerExtension;
+use Twig\Extension\AbstractExtension;
 use Monolog\Handler\AbstractProcessingHandler;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -42,6 +44,7 @@ final class ErrorExplorerBundle extends AbstractBundle
                 ->booleanNode('enabled')->defaultTrue()->info('false pour ne rien installer (tests, par exemple).')->end()
                 ->scalarNode('key')->defaultValue('')->info('Identifiant de clé du site (eek_…).')->end()
                 ->scalarNode('secret')->defaultValue('')->info('Secret de signature (ees_…), à garder dans une variable d’environnement.')->end()
+                ->scalarNode('public_key')->defaultNull()->info('Clé publique (eepk_…) du SDK navigateur, pour {{ error_explorer_script() }}.')->end()
                 ->scalarNode('endpoint')->defaultNull()->end()
                 ->scalarNode('environment')->defaultNull()->info('Par défaut : production pour « prod », development pour « dev », sinon le nom de l’environnement Symfony.')->end()
                 ->scalarNode('release')->defaultNull()->end()
@@ -70,6 +73,9 @@ final class ErrorExplorerBundle extends AbstractBundle
                 new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->tag('kernel.event_subscriber');
+        if (class_exists(AbstractExtension::class)) {
+            $services->set(ErrorExplorerExtension::class)->tag('twig.extension');
+        }
         if (class_exists(AbstractProcessingHandler::class)) {
             // À brancher dans monolog.yaml : { type: service, id: ErrorExplorer\Symfony\Monolog\BreadcrumbHandler }
             $services->set(BreadcrumbHandler::class);
@@ -109,7 +115,7 @@ final class ErrorExplorerBundle extends AbstractBundle
             'sdk_name' => 'error-explorer/symfony',
             'sdk_version' => self::VERSION,
         ];
-        foreach (['endpoint', 'release', 'commit'] as $name) {
+        foreach (['endpoint', 'release', 'commit', 'public_key'] as $name) {
             if (null !== $config[$name] && '' !== $config[$name]) {
                 $options[$name] = $config[$name];
             }

@@ -1,0 +1,27 @@
+{
+  "name": "@error-explorer/browser",
+  "version": "0.1.0",
+  "description": "SDK navigateur d'Error Explorer : erreurs JavaScript des pages, sans dépendance.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/error-explorer.mjs",
+  "module": "dist/error-explorer.mjs",
+  "types": "dist/index.d.ts",
+  "unpkg": "dist/error-explorer.min.js",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node build.mjs && tsc -p tsconfig.json --emitDeclarationOnly",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "esbuild": "0.25.12",
+    "jsdom": "26.1.0",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}

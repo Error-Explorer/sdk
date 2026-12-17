@@ -19,6 +19,8 @@ final class Options
     /** Secret de signature (`ees_…`), jamais envoyé. */
     public string $secret = '';
     public string $endpoint = self::DEFAULT_ENDPOINT;
+    /** Clé publique du site (eepk_…), pour le script navigateur (ErrorExplorer::browserScript). */
+    public ?string $publicKey = null;
     public string $environment = 'production';
     public ?string $release = null;
     /** SHA Git complet du code déployé. */
@@ -110,6 +112,13 @@ final class Options
             case 'key':
             case 'secret':
                 $this->{$name} = \is_string($value) ? trim($value) : '';
+                break;
+            case 'public_key':
+                if (\is_string($value) && 1 === preg_match('/^eepk_[0-9A-Za-z]{22}$/', trim($value))) {
+                    $this->publicKey = trim($value);
+                } elseif (null !== $value && '' !== $value) {
+                    $this->problem($name);
+                }
                 break;
             case 'endpoint':
                 if (\is_string($value) && 1 === preg_match('#^https?://[^/?\#]+(/[^?\#]*)?$#', $value)) {

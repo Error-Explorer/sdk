@@ -66,6 +66,12 @@ ErrorExplorer::captureMessage('Stock épuisé pour la baguette tradition', 'warn
 ErrorExplorer::authFailure($identifiantSaisi);   // sert seulement à compter les comptes différents, jamais envoyé
 ```
 
+Les erreurs JavaScript des visiteurs remontent aussi avec le SDK navigateur, fourni : ajoutez l'option `public_key` (clé publique `eepk_…` du site) à l'initialisation, puis cette ligne dans le `<head>` des pages. Le script est écrit dans la page, rien à héberger.
+
+```php
+<?= ErrorExplorer\ErrorExplorer::browserScript() ?>
+```
+
 Si l'application juge une page introuvable mais répond autrement (redirection vers une adresse voisine, page d'accueil servie à la place), indiquez le statut qu'elle a décidé : le signal suit celui-ci.
 
 ```php

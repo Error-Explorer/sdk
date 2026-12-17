@@ -130,6 +130,15 @@ final class ProviderTest extends TestCase
         self::assertStringNotContainsString('trop bavard', $text);
     }
 
+    public function testTheBladeDirectiveWritesTheBrowserSdk(): void
+    {
+        $this->client->options()->publicKey = 'eepk_8hT2mWq4Lz7Nc1Rv5XbKjQ';
+        $html = \Illuminate\Support\Facades\Blade::render('<head>@errorExplorer(\'abc\')</head>');
+
+        self::assertStringStartsWith('<head><script nonce="abc">window.ErrorExplorerConfig={', $html);
+        self::assertStringContainsString('eepk_8hT2mWq4Lz7Nc1Rv5XbKjQ', $html);
+    }
+
     /** @return list<array<string, mixed>> */
     private function sent(): array
     {

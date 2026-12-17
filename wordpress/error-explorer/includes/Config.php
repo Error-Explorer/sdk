@@ -19,6 +19,7 @@ final class Config
     public const CONSTANTS = [
         'key' => 'ERROR_EXPLORER_KEY',
         'secret' => 'ERROR_EXPLORER_SECRET',
+        'public_key' => 'ERROR_EXPLORER_PUBLIC_KEY',
         'endpoint' => 'ERROR_EXPLORER_ENDPOINT',
         'environment' => 'ERROR_EXPLORER_ENVIRONMENT',
         'release' => 'ERROR_EXPLORER_RELEASE',
@@ -66,7 +67,7 @@ final class Config
             'sdk_version' => ERROR_EXPLORER_PLUGIN_VERSION,
             'storage_dir' => self::storageDir(),
         ];
-        foreach (['endpoint', 'release'] as $name) {
+        foreach (['endpoint', 'release', 'public_key'] as $name) {
             if ('' !== self::get($name)) {
                 $options[$name] = self::get($name);
             }

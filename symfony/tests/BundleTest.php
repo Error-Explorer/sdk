@@ -129,6 +129,16 @@ final class BundleTest extends TestCase
         $kernel->shutdown();
     }
 
+    public function testTheTwigFunctionWritesTheBrowserSdk(): void
+    {
+        $this->client->options()->publicKey = 'eepk_8hT2mWq4Lz7Nc1Rv5XbKjQ';
+        $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader(['base' => '<head>{{ error_explorer_script("abc") }}</head>']));
+        $twig->addExtension(new \ErrorExplorer\Symfony\Twig\ErrorExplorerExtension());
+        $html = $twig->render('base');
+        self::assertStringStartsWith('<head><script nonce="abc">window.ErrorExplorerConfig={', $html);
+        self::assertStringContainsString('eepk_8hT2mWq4Lz7Nc1Rv5XbKjQ', $html);
+    }
+
     public function testTheBundleCanBeSwitchedOff(): void
     {
         $kernel = new Kernel(['enabled' => false]);
