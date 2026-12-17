@@ -92,7 +92,7 @@ final class ErrorExplorerServiceProvider extends ServiceProvider
         if ($this->config('sql_breadcrumbs')) {
             $events->listen(QueryExecuted::class, static function (QueryExecuted $query): void {
                 // Le texte de la requête seulement, jamais les valeurs liées.
-                ErrorExplorer::addBreadcrumb(['type' => 'query', 'category' => 'sql', 'message' => $query->sql, 'data' => ['ms' => round($query->time, 1)]]);
+                ErrorExplorer::addBreadcrumb(['type' => 'query', 'category' => 'sql', 'message' => $query->sql, 'data' => ['ms' => round((float) $query->time, 1)]]);
             });
         }
         if ($this->config('log_breadcrumbs')) {

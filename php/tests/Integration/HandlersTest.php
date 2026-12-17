@@ -43,6 +43,14 @@ final class HandlersTest extends TestCase
 
     public function testMemoryExhaustionIsCapturedAtShutdown(): void
     {
+        // Certaines versions compilées de PHP (paquets Ubuntu de PHP 7.4 à 8.1, par exemple) n'appellent aucune fonction
+        // d'arrêt après un épuisement de mémoire : rien ne peut alors le remonter, SDK ou pas.
+        $probe = escapeshellarg(\PHP_BINARY).' -d memory_limit=32M -d display_errors=0 -r '.escapeshellarg('register_shutdown_function(function () { echo "arret"; }); $d = []; for ($i = 0; $i < 100; ++$i) { $d[] = str_repeat("x", 1048576); }');
+        exec($probe, $probeOutput);
+        if (!\in_array('arret', $probeOutput, true)) {
+            self::markTestSkipped('Ce PHP n’appelle pas les fonctions d’arrêt après un épuisement de mémoire.');
+        }
+
         [$code, , $events] = $this->execute('memory');
 
         self::assertSame(255, $code);
