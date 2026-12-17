@@ -1,0 +1,12 @@
+parameters:
+    level: max
+    paths:
+        - src
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # Arbre de configuration de Symfony : la chaîne de méthodes n'est pas typée sans l'extension phpstan-symfony.
+        - identifier: method.nonObject
+          path: src/ErrorExplorerBundle.php
+        - identifier: method.notFound
+          path: src/ErrorExplorerBundle.php
+          message: '#NodeDefinition::children\(\)#'

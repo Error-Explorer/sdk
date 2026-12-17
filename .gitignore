@@ -26,3 +26,4 @@ __pycache__/
 
 # Extension WordPress : SDK copié à la construction
 wordpress/error-explorer/lib/
+.phpunit.result.cache

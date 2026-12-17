@@ -1,0 +1,47 @@
+{
+    "name": "error-explorer/symfony",
+    "description": "Bundle Symfony d'Error Explorer : suivi d'erreurs et détection d'attaques.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": ["error-tracking", "monitoring", "security", "symfony", "bundle"],
+    "homepage": "https://www.error-explorer.eu",
+    "require": {
+        "php": ">=8.1",
+        "error-explorer/php": "^0.1",
+        "symfony/config": "^6.4|^7.0|^8.0",
+        "symfony/dependency-injection": "^6.4|^7.0|^8.0",
+        "symfony/event-dispatcher": "^6.4|^7.0|^8.0",
+        "symfony/http-kernel": "^6.4|^7.0|^8.0"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.0",
+        "monolog/monolog": "^3.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^10.5",
+        "symfony/console": "^6.4|^7.0|^8.0",
+        "symfony/framework-bundle": "^6.4|^7.0|^8.0",
+        "symfony/messenger": "^6.4|^7.0|^8.0",
+        "symfony/security-bundle": "^6.4|^7.0|^8.0"
+    },
+    "suggest": {
+        "doctrine/dbal": "Requêtes SQL dans le fil d'Ariane (DBAL 4).",
+        "monolog/monolog": "Journaux dans le fil d'Ariane."
+    },
+    "repositories": [
+        { "type": "path", "url": "../php", "options": { "versions": { "error-explorer/php": "0.1.0" } } }
+    ],
+    "autoload": {
+        "psr-4": { "ErrorExplorer\\Symfony\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "ErrorExplorer\\Symfony\\Tests\\": "tests/" }
+    },
+    "config": {
+        "platform": { "php": "8.1.31" },
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress"
+    }
+}
