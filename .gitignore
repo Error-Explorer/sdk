@@ -7,6 +7,8 @@ Thumbs.db
 
 # Dépendances et constructions
 vendor/
+# Sauf le faux paquet tiers des tests du SDK PHP (pile d'appels « vendor »).
+!php/tests/Fixtures/vendor/
 node_modules/
 dist/
 var/
