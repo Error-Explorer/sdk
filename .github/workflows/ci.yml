@@ -43,3 +43,26 @@ jobs:
       - run: vendor/bin/phpunit
       - run: composer analyse
         if: matrix.php == '8.5'
+
+  wordpress:
+    name: Extension WordPress
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "7.4"
+          coverage: none
+      # Syntaxe acceptée par la plus ancienne version de PHP visée.
+      - run: find wordpress/error-explorer -name '*.php' -print0 | xargs -0 -n1 php -l
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+        working-directory: wordpress
+      - run: composer analyse
+        working-directory: wordpress
+      # Le paquet se construit avec le SDK PHP embarqué.
+      - run: ./build.sh && unzip -l dist/*.zip | grep -q 'error-explorer/lib/ErrorExplorer.php'
+        working-directory: wordpress

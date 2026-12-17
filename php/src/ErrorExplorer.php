@@ -135,6 +135,14 @@ final class ErrorExplorer
         }
     }
 
+    /** Statut décidé par l'application quand la réponse en porte un autre (une 404 redirigée, par exemple). */
+    public static function setResponseStatus(int $status): void
+    {
+        if (null !== self::$client) {
+            self::$client->setResponseStatus($status);
+        }
+    }
+
     public static function flush(): void
     {
         if (null !== self::$client) {

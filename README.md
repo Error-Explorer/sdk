@@ -8,7 +8,7 @@ SDK open source d'[Error Explorer](https://www.error-explorer.eu) : suivi d'erre
 | [`php/`](php/) | `error-explorer/php` (Packagist) | MIT | 0.1.0, PHP 7.4 à 8.5 |
 | `symfony/` | `error-explorer/symfony` (Packagist) | MIT | à venir |
 | `laravel/` | `error-explorer/laravel` (Packagist) | MIT | à venir |
-| `wordpress/` | extension WordPress | GPL-2.0-or-later | à venir |
+| [`wordpress/`](wordpress/) | extension WordPress | GPL-2.0-or-later | 0.1.0, WordPress 6.0+, PHP 7.4 à 8.5 |
 | `browser/` | `@error-explorer/browser` (npm) | MIT | à venir |
 
 Chaque SDK fait passer les cas de conformité de [`spec/conformite/`](spec/conformite/) dans sa CI. Un changement du format d'envoi commence par `spec/`.

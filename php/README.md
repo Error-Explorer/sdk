@@ -66,6 +66,12 @@ ErrorExplorer::captureMessage('Stock épuisé pour la baguette tradition', 'warn
 ErrorExplorer::authFailure($identifiantSaisi);   // sert seulement à compter les comptes différents, jamais envoyé
 ```
 
+Si l'application juge une page introuvable mais répond autrement (redirection vers une adresse voisine, page d'accueil servie à la place), indiquez le statut qu'elle a décidé : le signal suit celui-ci.
+
+```php
+ErrorExplorer::setResponseStatus(404);
+```
+
 Dans un worker ou une tâche longue, `ErrorExplorer::flush()` envoie ce qui attend.
 
 ## Options

@@ -1,0 +1,23 @@
+{
+    "name": "error-explorer/wordpress",
+    "description": "Extension WordPress d'Error Explorer (outils de développement : analyse statique).",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require-dev": {
+        "php-stubs/wordpress-stubs": "^6.8",
+        "phpstan/phpstan": "^2.1",
+        "szepeviktor/phpstan-wordpress": "^2.0"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "phpstan/extension-installer": false
+        }
+    },
+    "scripts": {
+        "analyse": "phpstan analyse --no-progress"
+    }
+}

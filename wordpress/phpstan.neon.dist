@@ -1,0 +1,13 @@
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+parameters:
+    level: max
+    phpVersion: 70400
+    paths:
+        - error-explorer/error-explorer.php
+        - error-explorer/includes
+        - error-explorer/uninstall.php
+    scanDirectories:
+        - ../php/src
+    bootstrapFiles:
+        - phpstan-bootstrap.php

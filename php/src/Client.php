@@ -60,6 +60,8 @@ final class Client
     private bool $shutdownScheduled = false;
     private bool $sending = false;
     private ?int $blockedStatus = null;
+    /** Statut décidé par l'application, s'il diffère de celui qui partira (voir setResponseStatus). */
+    private ?int $responseStatus = null;
     /** @var list<array{string, string, array<string, mixed>, float, ?string}> signaux comptés après la réponse */
     private array $signalQueue = [];
 
@@ -261,6 +263,18 @@ final class Client
         }
     }
 
+    /**
+     * Statut que l'application a décidé pour cette requête, quand la réponse envoyée en porte un autre : WordPress juge
+     * une page introuvable (404) puis redirige vers une adresse voisine (301). Le signal de fin de requête suit ce
+     * statut-là. Sans appel, c'est celui de la réponse (http_response_code).
+     */
+    public function setResponseStatus(int $status): void
+    {
+        if ($status >= 100 && $status <= 599) {
+            $this->responseStatus = $status;
+        }
+    }
+
     /** Envoie tout de suite ce qui attend. */
     public function flush(): void
     {
@@ -280,7 +294,7 @@ final class Client
     {
         try {
             if (null !== $this->request && null === $this->blockedStatus) {
-                $status = http_response_code();
+                $status = $this->responseStatus ?? http_response_code();
                 if (404 === $status) {
                     $this->signal('not_found', 404);
                 } elseif (401 === $status || 403 === $status) {

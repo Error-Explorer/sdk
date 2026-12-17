@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ErrorExplorer\Tests\Unit;
 
+use ErrorExplorer\Client;
+
 use ErrorExplorer\Storage\MemoryStore;
 use ErrorExplorer\Tests\Support\Factory;
 use ErrorExplorer\Tests\Support\FakeClock;
@@ -210,5 +212,25 @@ final class ClientTest extends TestCase
         self::assertSame('not_found', $events[0]['signal']);
         self::assertSame('/.env', $events[0]['samples'][0]['path']);
         self::assertSame(404, $events[0]['samples'][0]['status']);
+    }
+
+    public function testTheStatusDecidedByTheApplicationWinsOverARedirect(): void
+    {
+        // WordPress juge la page introuvable, puis redirige vers « /.env/ » : le scanner reçoit un 301.
+        $transport = new FakeTransport();
+        $clock = new FakeClock();
+        $store = new MemoryStore();
+        // Client non différé : l'arrêt envoie tout de suite, sans fonction d'arrêt laissée au processus de test.
+        $client = new Client(Factory::options(['blocklist' => false]), $transport, $store, $clock, Factory::request(['REQUEST_URI' => '/.env']), false);
+        $client->setResponseStatus(404);
+        $client->setResponseStatus(42);
+        $client->shutdown();
+        $client->finish();
+
+        $clock->time += 60;
+        Factory::client($transport, Factory::request(), ['blocklist' => false], $store, $clock)->finish();
+        $events = $transport->events();
+        self::assertCount(1, $events);
+        self::assertSame(['not_found', 404], [$events[0]['signal'], $events[0]['samples'][0]['status']]);
     }
 }
